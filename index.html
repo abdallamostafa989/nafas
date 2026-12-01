@@ -990,6 +990,12 @@
     return out;
   }
 
+  function isAuthError(res){
+    var st = (res && res.status) || 0;
+    var msg = ((res && res.error && res.error.message) || "").toLowerCase();
+    return st === 401 || msg.indexOf("jwt") > -1 || msg.indexOf("user not found") > -1 || msg.indexOf("invalid claim") > -1;
+  }
+
   async function pushNow(){
     if(!user || !sb) return;
     clearTimeout(pushTimer);
@@ -1001,6 +1007,11 @@
       updated_at: new Date().toISOString()
     }).select("updated_at").maybeSingle();
     if(res.error){
+      if(isAuthError(res)){
+        try { await sb.auth.signOut(); } catch(e){}
+        user = null; lastSync = null; setSync("");
+        return;
+      }
       setSync("err");
       pending = true;
       pushTimer = setTimeout(pushNow, 6000);
@@ -1021,7 +1032,15 @@
   async function pull(){
     if(!user || !sb || pending) return;
     var res = await sb.from("nafas_state").select("data,updated_at").eq("user_id", user.id).maybeSingle();
-    if(res.error){ setSync("err"); return; }
+    if(res.error){
+      if(isAuthError(res)){
+        try { await sb.auth.signOut(); } catch(e){}
+        user = null; lastSync = null; setSync(""); render();
+        return;
+      }
+      setSync("err");
+      return;
+    }
     if(res.data && res.data.data && res.data.data.days){
       var merged = mergeStates(state, res.data.data);
       var changed = JSON.stringify(merged) !== JSON.stringify(state);
