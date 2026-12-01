@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#070A0F" />
+<title>نفَس — عدّاد السجاير</title>
+<meta name="description" content="عدّاد سجاير يومي بيقلل الحد كل يوم، وبيقولك أضرار كل سيجارة وقد إيه بتاخد من عمرك." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23070A0F'/%3E%3Cpath d='M16 25c-5 0-8-3.4-8-8 0-4.4 3.6-7.6 8-11 4.4 3.4 8 6.6 8 11 0 4.6-3 8-8 8z' fill='none' stroke='%2335E0A1' stroke-width='2'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    --bg:#070A0F;
+    --card:#101720;
+    --card-2:#151E29;
+    --line:rgba(255,255,255,.075);
+    --line-strong:rgba(255,255,255,.14);
+    --text:#EDF3FA;
+    --muted:#8B99AC;
+    --amber:#FFB13C;
+    --amber-dim:rgba(255,177,60,.13);
+    --mint:#35E0A1;
+    --mint-dim:rgba(53,224,161,.12);
+    --red:#FF6E6E;
+    --red-dim:rgba(255,110,110,.12);
+    --radius:26px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+    font-weight:400;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(680px 420px at 78% -6%, rgba(255,177,60,.14), transparent 70%),
+      radial-gradient(620px 460px at 8% 4%, rgba(53,224,161,.10), transparent 70%),
+      radial-gradient(900px 700px at 50% 120%, rgba(80,120,255,.06), transparent 70%);
+    z-index:0;
+  }
+  .wrap{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:22px 18px 60px;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:20px;
+  }
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{
+    width:38px;height:38px;border-radius:13px;
+    background:linear-gradient(160deg,rgba(53,224,161,.22),rgba(53,224,161,.04));
+    border:1px solid rgba(53,224,161,.28);
+    display:grid;place-items:center;
+    box-shadow:0 8px 24px -12px rgba(53,224,161,.7);
+  }
+  .brand-mark svg{width:20px;height:20px}
+  .brand-name{font-weight:600;font-size:17px;letter-spacing:.2px}
+  .brand-sub{display:block;font-size:11px;color:var(--muted);font-weight:400;line-height:1.3;margin-top:-2px}
+  .streak{
+    display:flex;align-items:center;gap:6px;
+    font-size:12.5px;color:var(--amber);
+    background:var(--amber-dim);
+    border:1px solid rgba(255,177,60,.22);
+    padding:7px 12px;border-radius:100px;
+    white-space:nowrap;
+  }
+  .streak b{font-weight:600;font-size:13.5px}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:linear-gradient(180deg,var(--card-2),var(--card));
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px;
+    box-shadow:0 30px 60px -40px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.045);
+    margin-bottom:14px;
+  }
+
+  /* ---------- hero ---------- */
+  .hero{padding:22px 20px 18px;position:relative;overflow:hidden}
+  .hero::after{
+    content:"";position:absolute;inset:auto -30% -60% -30%;height:220px;
+    background:radial-gradient(closest-side,rgba(255,177,60,.10),transparent);
+    pointer-events:none;
+  }
+  .hero-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .day-chip{
+    font-size:12.5px;color:var(--text);
+    background:rgba(255,255,255,.05);
+    border:1px solid var(--line);
+    padding:5px 12px;border-radius:100px;
+    font-weight:500;
+  }
+  .today-label{font-size:12.5px;color:var(--muted)}
+
+  .ring-wrap{
+    position:relative;
+    width:236px;height:236px;
+    margin:6px auto 4px;
+    display:grid;place-items:center;
+  }
+  .ring{transform:rotate(-90deg);width:236px;height:236px;display:block}
+  .ring-track{fill:none;stroke:rgba(255,255,255,.06);stroke-width:13}
+  .ring-bar{
+    fill:none;stroke:url(#ringGrad);stroke-width:13;stroke-linecap:round;
+    transition:stroke-dashoffset .65s cubic-bezier(.4,0,.2,1);
+    filter:drop-shadow(0 0 12px rgba(255,177,60,.45));
+  }
+  .ring-center{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;
+  }
+  .big-num{
+    font-size:66px;font-weight:600;line-height:1;
+    letter-spacing:-1px;
+    background:linear-gradient(180deg,#fff,#c7d3e2);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    transition:transform .3s ease;
+  }
+  .big-num.pop{transform:scale(1.12)}
+  .ring-cap{font-size:13px;color:var(--muted);margin-top:8px}
+  .ring-cap b{color:var(--text);font-weight:600}
+
+  .tally{
+    display:flex;align-items:center;justify-content:center;gap:18px;
+    margin:2px 0 16px;
+    color:var(--muted);font-size:12.5px;
+  }
+  .tally-item{display:flex;align-items:baseline;gap:6px}
+  .tally-item b{color:var(--text);font-size:16px;font-weight:600}
+  .tally-sep{width:1px;height:18px;background:var(--line-strong)}
+
+  .smoke-btn{
+    width:100%;
+    border:0;
+    border-radius:20px;
+    padding:19px 20px;
+    font-family:inherit;
+    font-size:17.5px;
+    font-weight:600;
+    color:#1A1206;
+    background:linear-gradient(180deg,#FFC563,#F5A226);
+    box-shadow:0 18px 40px -18px rgba(245,162,38,.9), inset 0 1px 0 rgba(255,255,255,.5);
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    cursor:pointer;
+    transition:transform .12s ease, box-shadow .2s ease, filter .2s;
+  }
+  .smoke-btn:active{transform:scale(.975);box-shadow:0 8px 24px -14px rgba(245,162,38,.9)}
+  .smoke-btn svg{width:22px;height:22px}
+  .smoke-btn.over{
+    background:linear-gradient(180deg,#FF8A8A,#EE5F5F);
+    color:#2A0A0A;
+    box-shadow:0 18px 40px -18px rgba(238,95,95,.85), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .btn-row{display:flex;gap:10px;margin-top:10px}
+  .ghost-btn{
+    flex:1;
+    background:rgba(255,255,255,.04);
+    border:1px solid var(--line);
+    color:var(--muted);
+    font-family:inherit;font-size:13.5px;
+    padding:11px;border-radius:14px;cursor:pointer;
+    transition:background .2s,color .2s;
+  }
+  .ghost-btn:hover{background:rgba(255,255,255,.07);color:var(--text)}
+  .ghost-btn:disabled{opacity:.35;cursor:default}
+
+  /* ---------- harm card ---------- */
+  .harm{
+    position:relative;
+    border-color:rgba(255,110,110,.22);
+    background:linear-gradient(180deg,rgba(255,110,110,.09),rgba(255,110,110,.02));
+    animation:rise .45s cubic-bezier(.2,.8,.2,1);
+    overflow:hidden;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .harm-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .harm-tag{
+    font-size:11.5px;color:#FFB3B3;
+    background:rgba(255,110,110,.14);
+    border:1px solid rgba(255,110,110,.25);
+    padding:3px 10px;border-radius:100px;
+  }
+  .harm-kicker{font-size:11.5px;color:var(--muted);letter-spacing:.3px}
+  .harm h3{margin:0 0 6px;font-size:18px;font-weight:600;line-height:1.5}
+  .harm p{margin:0;color:#C6D2E1;font-size:14.5px;line-height:1.85}
+  .harm .cost{
+    margin-top:14px;padding-top:12px;
+    border-top:1px dashed rgba(255,255,255,.10);
+    display:flex;align-items:center;gap:8px;
+    font-size:13px;color:var(--muted);
+  }
+  .harm .cost b{color:var(--amber);font-weight:600}
+
+  /* ---------- over limit ---------- */
+  .over{
+    border-color:rgba(255,110,110,.30);
+    background:linear-gradient(180deg,rgba(255,110,110,.14),rgba(255,110,110,.04));
+    animation:rise .45s cubic-bezier(.2,.8,.2,1);
+  }
+  .over-head{display:flex;align-items:center;gap:9px;font-weight:600;font-size:15.5px;color:#FFC9C9;margin-bottom:6px}
+  .over-num{
+    font-size:40px;font-weight:600;line-height:1.1;color:#FF8F8F;
+    letter-spacing:-.5px;
+  }
+  .over-num span{font-size:16px;font-weight:500;color:#FFC9C9;letter-spacing:0}
+  .over-sub{font-size:13.5px;color:#E8BDBD;margin-top:2px}
+  .over-total{
+    margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.10);
+    font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:10px;
+  }
+  .over-total b{color:var(--text);font-weight:600}
+
+  /* ---------- safe note ---------- */
+  .safe{
+    border-color:rgba(53,224,161,.22);
+    background:linear-gradient(180deg,rgba(53,224,161,.09),rgba(53,224,161,.02));
+    display:flex;align-items:center;gap:12px;
+    font-size:14px;color:#BEEFDC;
+  }
+  .safe b{color:var(--mint);font-weight:600}
+  .safe .dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px rgba(53,224,161,.9);flex:0 0 auto}
+
+  /* ---------- section titles ---------- */
+  .sec-title{
+    display:flex;align-items:baseline;justify-content:space-between;
+    margin:26px 4px 12px;
+  }
+  .sec-title h2{margin:0;font-size:16.5px;font-weight:600}
+  .sec-title span{font-size:12px;color:var(--muted)}
+
+  /* ---------- harms library ---------- */
+  .harms{display:grid;grid-template-columns:1fr;gap:10px}
+  .harm-item{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:14px 15px;
+    display:flex;gap:12px;align-items:flex-start;
+    transition:border-color .2s, transform .2s;
+  }
+  .harm-item:hover{border-color:var(--line-strong);transform:translateY(-1px)}
+  .hi-icon{
+    width:34px;height:34px;flex:0 0 auto;border-radius:11px;
+    display:grid;place-items:center;
+    background:rgba(255,110,110,.10);
+    border:1px solid rgba(255,110,110,.18);
+    font-size:16px;
+  }
+  .harm-item h4{margin:0 0 3px;font-size:14px;font-weight:600}
+  .harm-item p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.75}
+
+  /* ---------- week chart ---------- */
+  .chart{display:flex;align-items:flex-end;gap:9px;height:158px;padding:6px 2px 0}
+  .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+  .bar-area{position:relative;width:100%;max-width:34px;flex:1;display:flex;align-items:flex-end;justify-content:center}
+  .limit-line{
+    position:absolute;left:-3px;right:-3px;height:0;
+    border-top:1px dashed rgba(255,177,60,.30);
+    pointer-events:none;
+  }
+  .bar{
+    width:100%;
+    border-radius:9px 9px 6px 6px;
+    background:linear-gradient(180deg,rgba(53,224,161,.85),rgba(53,224,161,.28));
+    min-height:5px;
+    transition:height .5s cubic-bezier(.2,.8,.2,1);
+    position:relative;
+    z-index:1;
+  }
+  .bar.hit{background:linear-gradient(180deg,#FF8F8F,rgba(255,110,110,.35))}
+  .bar.empty{background:rgba(255,255,255,.06)}
+  .bar-val{font-size:11px;color:var(--muted)}
+  .bar-day{font-size:11px;color:var(--muted)}
+  .bar-wrap.today .bar-day{color:var(--text);font-weight:600}
+  .legend{display:flex;gap:16px;margin-top:14px;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:5px;vertical-align:middle}
+
+  /* ---------- footer ---------- */
+  footer{
+    margin-top:26px;padding:0 6px;
+    font-size:11.5px;color:#66748A;line-height:1.9;
+  }
+  footer a{color:#8B99AC;text-decoration:underline;text-underline-offset:3px}
+  .reset{
+    display:block;margin:22px auto 0;
+    background:none;border:0;color:#4E5A6D;
+    font-family:inherit;font-size:11.5px;cursor:pointer;
+    text-decoration:underline;text-underline-offset:3px;
+  }
+  .reset.confirm{color:var(--red)}
+  .hidden{display:none !important}
+
+  @media (min-width:760px){
+    .wrap{max-width:920px;padding:34px 28px 80px}
+    .cols{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+    .harms{grid-template-columns:1fr 1fr}
+    .big-num{font-size:74px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#35E0A1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21c-4.4 0-7-3-7-7 0-3.9 3.2-6.7 7-9.6 3.8 2.9 7 5.7 7 9.6 0 4-2.6 7-7 7z"/>
+          <path d="M12 21c0-4 1.6-7.4 4-10"/>
+        </svg>
+      </div>
+      <div>
+        <span class="brand-name">نفَس</span>
+        <span class="brand-sub">عدّاد السجاير</span>
+      </div>
+    </div>
+    <div class="streak" id="streakChip">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"/></svg>
+      <b id="streakNum">0</b> <span id="streakWord">يوم</span> تحت الحد
+    </div>
+  </div>
+
+  <div class="cols">
+  <div>
+
+    <!-- HERO -->
+    <section class="card hero">
+      <div class="hero-head">
+        <span class="day-chip" id="dayChip">يوم ١</span>
+        <span class="today-label">حد النهاردة</span>
+      </div>
+
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 236 236">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FFD08A"/>
+              <stop offset="100%" stop-color="#F08A1D"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-track" cx="118" cy="118" r="103"/>
+          <circle class="ring-bar" id="ringBar" cx="118" cy="118" r="103"
+                  stroke-dasharray="647.2" stroke-dashoffset="0"/>
+        </svg>
+        <div class="ring-center">
+          <div class="big-num" id="remainingNum">12</div>
+          <div class="ring-cap" id="ringCap">فاضل لك <b id="remainingInline">12</b> من <b id="limitInline">12</b></div>
+        </div>
+      </div>
+
+      <div class="tally">
+        <div class="tally-item"><b id="smokedNum">0</b><span>شربتها</span></div>
+        <div class="tally-sep"></div>
+        <div class="tally-item"><b id="limitNum">12</b><span>الحد</span></div>
+        <div class="tally-sep"></div>
+        <div class="tally-item"><b id="dayNum">1</b><span>يوم في الخطة</span></div>
+      </div>
+
+      <button class="smoke-btn" id="smokeBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 15h13v3H3z"/><path d="M18 15h2"/><path d="M17 11c1.2-1 1.2-2.5 0-3.5s-1.2-2.5 0-3.5"/><path d="M12.5 11c1.2-1 1.2-2.5 0-3.5"/>
+        </svg>
+        شربت سيجارة
+      </button>
+      <div class="btn-row">
+        <button class="ghost-btn" id="undoBtn">رجّع سيجارة</button>
+      </div>
+    </section>
+
+    <!-- OVER LIMIT -->
+    <section class="card over hidden" id="overCard">
+      <div class="over-head">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".8" fill="currentColor"/><circle cx="12" cy="12" r="9"/></svg>
+        تعدّيت حد النهاردة
+      </div>
+      <div class="over-num" id="overNum">+1 <span>سيجارة زيادة</span></div>
+      <div class="over-sub">ده تقريباً <b id="overMin">11</b> دقيقة اتخصمت من عمرك.</div>
+      <div class="over-total">
+        <span>إجمالي اللي اتخصم من عمرك من أول الخطة</span>
+        <b id="totalLoss">11 دقيقة</b>
+      </div>
+    </section>
+
+    <!-- SAFE NOTE -->
+    <section class="card safe hidden" id="safeCard">
+      <span class="dot"></span>
+      <div>لسه تحت الحد. كل سيجارة بتوفرها بترجّعلك <b>11 دقيقة</b> تقريباً من عمرك.</div>
+    </section>
+
+    <!-- HARM OF THE MOMENT -->
+    <section class="card harm hidden" id="harmCard">
+      <div class="harm-top">
+        <span class="harm-tag" id="harmTag">القلب</span>
+        <span class="harm-kicker">اللي بيحصل في جسمك دلوقتي</span>
+      </div>
+      <h3 id="harmTitle"></h3>
+      <p id="harmBody"></p>
+      <div class="cost">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>
+        <span>السيجارة الواحدة بتاخد من العمر تقريباً <b>11 دقيقة</b>.</span>
+      </div>
+    </section>
+
+    <!-- WEEK -->
+    <div class="sec-title">
+      <h2>آخر 7 أيام</h2>
+      <span id="weekSummary"></span>
+    </div>
+    <section class="card">
+      <div class="chart" id="chart"></div>
+      <div class="legend">
+        <span><i style="background:#35E0A1"></i>تحت الحد</span>
+        <span><i style="background:#FF6E6E"></i>عدّيت الحد</span>
+        <span><i style="background:rgba(255,255,255,.15)"></i>مفيش تسجيل</span>
+        <span><i style="background:none;border-top:1px dashed rgba(255,177,60,.7);border-radius:0;height:0"></i>حد اليوم</span>
+      </div>
+    </section>
+
+  </div>
+
+  <div>
+
+    <!-- HARMS LIBRARY -->
+    <div class="sec-title">
+      <h2>أضرار السيجارة</h2>
+      <span>مش كلها بتحصل مرة واحدة</span>
+    </div>
+    <section class="harms" id="harmLibrary"></section>
+
+  </div>
+  </div>
+
+  <footer>
+    <p style="margin:0 0 6px">تقدير "11 دقيقة لكل سيجارة" مبني على دراسة منشورة في المجلة الطبية البريطانية (BMJ 2000) بتحسب الفرق في متوسط العمر المتوقع بين المدخنين وغير المدخنين. الرقم تقديري ومتوسط، مش حساب شخصي.</p>
+    <p style="margin:0">الصفحة دي أداة متابعة، مش نصيحة طبية. لو حابب تسيب التدخين بشكل جدّي، استشير دكتور أو عيادة إقلاع عن التدخين.</p>
+    <button class="reset" id="resetBtn">ابدأ الخطة من جديد</button>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var START_LIMIT = 12;          // يوم ١
+  var MIN_LIMIT = 1;             // الحد ما ينزلش تحت ١
+  var MINUTES_PER_CIG = 11;      // BMJ 2000
+  var STORAGE_KEY = "nafas.v2";
+  var DAY_MS = 86400000;
+
+  var DAY_NAMES = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+
+  /* ---------- data ---------- */
+  var HARMS = [
+    { tag:"المخ", icon:"🧠", title:"النيكوتين وصل مخك في 10 ثواني",
+      body:"مع أول نفس، النيكوتين بيوصل المخ في حوالي 10 ثواني وبيرفع معدل ضربات القلب 10 لـ 20 نبضة في الدقيقة. ده إحساس النشاط اللي بتحسه، ومصدره إجهاد للقلب." },
+    { tag:"القلب", icon:"❤️", title:"نبضك وضغطك بيعلى دلوقتي",
+      body:"في أول دقايق، ضغط الدم والنبض بيعلوا والأوعية الدموية بتضيق. القلب بيشتغل أسرع ويحتاج أكسجين أكتر في نفس الوقت اللي الأكسجين فيه بيقل." },
+    { tag:"الدم", icon:"🩸", title:"أول أكسيد الكربون بقى في دمك",
+      body:"الدخان فيه أول أكسيد كربون بيرتبط بالهيموجلوبين في دمك بدل الأكسجين. النتيجة: عضلاتك ومخك بيوصلهم أكسجين أقل، فبتتعب أسرع وتركيزك بيقل." },
+    { tag:"الأوعية", icon:"🫀", title:"شرايينك بتضيق شوية كل مرة",
+      body:"كل سيجارة بتخلي الشرايين تضيق وتتصلب أكتر مع الوقت. ده الطريق اللي بيوصل لضغط الدم العالي والجلطات." },
+    { tag:"الرئة", icon:"🫁", title:"الأهداب اللي بتنضف رئتك بتتعب",
+      body:"الرئة فيها أهداب دقيقة بتطلّع الأتربة والبلغم برّه. الدخان بيبطّلها، فالبلغم بيفضل جوه، والكحة الصبح بتبقى عادة مش استثناء." },
+    { tag:"الرئة", icon:"🫁", title:"حتى السيجارة أو اتنين في اليوم مش آمنين",
+      body:"الأبحاث بتوضح إن التدخين الخفيف (سيجارة لـ 4 في اليوم) لسه بيرفع خطر أمراض القلب والرئة بشكل واضح. مفيش كمية آمنة." },
+    { tag:"السرطان", icon:"⚠️", title:"حوالي 9 من كل 10 حالات سرطان رئة سببها التدخين",
+      body:"التدخين مسؤول عن النسبة الأكبر من حالات سرطان الرئة، ومش بس الرئة: الفم والحنجرة والمريء والمثانة والبنكرياس كلهم على القايمة." },
+    { tag:"الجلد", icon:"🪞", title:"بشرتك بتشيّخ بدري",
+      body:"الدخان بيقلل الدم والأكسجين الواصل للجلد وبيهدّ الكولاجين. المدخّن بتبان عليه التجاعيد قبل غيره بحوالي 10 سنين." },
+    { tag:"الفم", icon:"🦷", title:"سنانك ولثتك بيدفعوا التمن",
+      body:"التدخين بيصفّر الأسنان، بيقلل حاسة التذوق والشم، وبيزود التهاب اللثة اللي ممكن يوصل لفقدان الأسنان." },
+    { tag:"المخ", icon:"🧠", title:"خطر السكتة الدماغية بيتضاعف",
+      body:"التدخين بيزود تجلط الدم وبيضعّف جدران الشرايين. النتيجة إن خطر السكتة الدماغية عند المدخنين أعلى بشكل واضح من غيرهم." },
+    { tag:"المناعة", icon:"🛡️", title:"مناعتك بتبقى أضعف",
+      body:"جسمك بيقاوم العدوى أقل. المدخنين بيتعرضوا لنزلات البرد والالتهابات التنفسية أكتر، وبيعانوا منها أطول." },
+    { tag:"السكر", icon:"📈", title:"خطر السكري نوع 2 بيزيد",
+      body:"التدخين بيقلل حساسية الجسم للأنسولين، فخطر الإصابة بالسكري من النوع التاني بيزيد بنسبة معتبرة عند المدخنين." },
+    { tag:"العين", icon:"👁️", title:"عينك متأثرة كمان",
+      body:"التدخين بيرفع خطر إعتام عدسة العين والضمور البقعي، وده من أهم أسباب ضعف النظر مع التقدم في السن." },
+    { tag:"العظام", icon:"🦴", title:"عظامك بتفقد كثافتها",
+      body:"التدخين بيقلل امتصاص الكالسيوم وكثافة العظام، فخطر الكسور بيزيد، والشفاء من أي إصابة بيبقى أبطأ." },
+    { tag:"الخصوبة", icon:"🧬", title:"التدخين بيأثر على الخصوبة",
+      body:"عند الرجالة بيقلل عدد وحركة الحيوانات المنوية، وعند الستات بيأثر على التبويض. الإقلاع بيرجّع جزء كبير من ده." },
+    { tag:"الطاقة", icon:"🔋", title:"التعب المزمن جزء من الحكاية",
+      body:"أكسجين أقل + قلب بيشتغل أكتر + نوم متقطع بسبب النيكوتين = طاقة أقل طول اليوم، وإحساس دايم إنك مش مرتاح." },
+    { tag:"الجيوب", icon:"👃", title:"حاسة الشم والتذوق بتضعف",
+      body:"الدخان بيغطي النهايات العصبية في الأنف والفم. الأكل بيبقى طعمه أقل، وريحة الحاجات الحلوة بتبقى أضعف." },
+    { tag:"الشرايين", icon:"🦵", title:"شرايين رجليك في خطر",
+      body:"التدخين من أهم أسباب انسداد شرايين الأطراف. في الحالات المتقدمة بيوصل لألم عند المشي ولسهولة حدوث قرح." }
+  ];
+
+  var LIBRARY = [
+    { icon:"🫁", title:"الرئة", text:"التدخين السبب الأول لسرطان الرئة والانسداد الرئوي المزمن، وبيقلل كفاءة الرئة بشكل تدريجي مش بيظهر في الأول." },
+    { icon:"❤️", title:"القلب والشرايين", text:"بيزود ضربات القلب والضغط، وبيسرّع تصلب الشرايين، فخطر الجلطة القلبية والسكتة الدماغية أعلى." },
+    { icon:"🩸", title:"الدورة الدموية", text:"أول أكسيد الكربون بينافس الأكسجين في الدم، فالأنسجة بتاخد أكسجين أقل، وده بيأثر على كل حاجة من التركيز للطاقة." },
+    { icon:"🧬", title:"السرطانات", text:"مش الرئة بس: الفم، الحنجرة، المريء، المثانة، الكبد، البنكرياس، وعنق الرحم كلهم مرتبطين بالتدخين." },
+    { icon:"🧠", title:"المخ والأعصاب", text:"النيكوتين بيسبب إدمان حقيقي. التوتر والقلق اللي بتحسه بين السجاير جزء من أعراض الانسحاب." },
+    { icon:"🦷", title:"الفم والأسنان", text:"تصبغ الأسنان، التهاب اللثة، ضعف حاسة التذوق، وريحة النفس اللي مش بتخرج بالفرشاة." },
+    { icon:"🪞", title:"الجلد والشعر", text:"دم أقل وكولاجين أقل: تجاعيد أبدر، بشرة باهتة، وشفاء أبطأ للجروح." },
+    { icon:"💰", title:"الفلوس", text:"السجاير مصروف يومي ثابت. لو بتشرب 12 في اليوم، ده رقم محترم في الشهر والفلوس دي بتخرج من غير ما تحس." }
+  ];
+
+  /* ---------- state ---------- */
+  function todayKey(d){
+    d = d || new Date();
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  }
+  function parseKey(k){
+    var p = k.split("-");
+    return new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+  }
+  function dayIndexFor(dateKey, startKey){
+    var a = parseKey(dateKey).getTime();
+    var b = parseKey(startKey).getTime();
+    return Math.round((a-b)/DAY_MS);
+  }
+  function limitFor(index){
+    return Math.max(MIN_LIMIT, START_LIMIT - index);
+  }
+
+  var state;
+  function load(){
+    var raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch(e){}
+    if(raw){
+      try { state = JSON.parse(raw); } catch(e){ state = null; }
+    }
+    if(!state || !state.start){
+      state = { start: todayKey(), days: {}, lastHarm: -1, totalSmoked: 0 };
+    }
+    if(!state.days) state.days = {};
+    if(typeof state.lastHarm !== "number") state.lastHarm = -1;
+    if(typeof state.totalSmoked !== "number") state.totalSmoked = 0;
+  }
+  function save(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e){}
+  }
+
+  function todayIndex(){ return Math.max(0, dayIndexFor(todayKey(), state.start)); }
+  function todayCount(){ return state.days[todayKey()] || 0; }
+
+  /* ---------- elements ---------- */
+  var el = {
+    remainingNum: document.getElementById("remainingNum"),
+    remainingInline: document.getElementById("remainingInline"),
+    limitInline: document.getElementById("limitInline"),
+    smokedNum: document.getElementById("smokedNum"),
+    limitNum: document.getElementById("limitNum"),
+    dayNum: document.getElementById("dayNum"),
+    dayChip: document.getElementById("dayChip"),
+    ringBar: document.getElementById("ringBar"),
+    ringCap: document.getElementById("ringCap"),
+    smokeBtn: document.getElementById("smokeBtn"),
+    undoBtn: document.getElementById("undoBtn"),
+    overCard: document.getElementById("overCard"),
+    overNum: document.getElementById("overNum"),
+    overMin: document.getElementById("overMin"),
+    totalLoss: document.getElementById("totalLoss"),
+    safeCard: document.getElementById("safeCard"),
+    harmCard: document.getElementById("harmCard"),
+    harmTag: document.getElementById("harmTag"),
+    harmTitle: document.getElementById("harmTitle"),
+    harmBody: document.getElementById("harmBody"),
+    harmLibrary: document.getElementById("harmLibrary"),
+    chart: document.getElementById("chart"),
+    weekSummary: document.getElementById("weekSummary"),
+    streakNum: document.getElementById("streakNum"),
+    streakWord: document.getElementById("streakWord"),
+    resetBtn: document.getElementById("resetBtn")
+  };
+
+  var RING_LEN = 2 * Math.PI * 103;
+
+  function pluralDays(n){
+    if(n === 0 || n === 1) return "يوم";
+    if(n === 2) return "يومين";
+    if(n >= 3 && n <= 10) return "أيام";
+    return "يوم";
+  }
+
+  function fmtMinutes(min){
+    if(min < 60) return min + " دقيقة";
+    var h = Math.floor(min/60), m = min%60;
+    if(h < 24) return (m ? h + " ساعة و" + m + " دقيقة" : h + " ساعة");
+    var d = Math.floor(h/24), rh = h%24;
+    return (rh ? d + " يوم و" + rh + " ساعة" : d + " يوم");
+  }
+
+  function render(){
+    var idx = todayIndex();
+    var limit = limitFor(idx);
+    var smoked = todayCount();
+    var remaining = Math.max(0, limit - smoked);
+    var over = smoked - limit;
+    var totalCigs = state.totalSmoked;
+    var totalLossMin = totalCigs * MINUTES_PER_CIG;
+
+    el.remainingNum.textContent = remaining;
+    el.remainingInline.textContent = remaining;
+    el.limitInline.textContent = limit;
+    el.smokedNum.textContent = smoked;
+    el.limitNum.textContent = limit;
+    el.dayNum.textContent = idx + 1;
+    el.dayChip.textContent = "يوم " + (idx + 1);
+
+    // ring: progress of smoked vs limit
+    var pct = limit > 0 ? Math.min(1, smoked / limit) : 1;
+    el.ringBar.style.strokeDasharray = RING_LEN;
+    el.ringBar.style.strokeDashoffset = (RING_LEN * (1 - pct)).toFixed(1);
+    if(over > 0){
+      el.ringBar.style.stroke = "#FF6E6E";
+      el.ringBar.style.filter = "drop-shadow(0 0 9px rgba(255,110,110,.38))";
+    } else {
+      el.ringBar.style.stroke = "url(#ringGrad)";
+      el.ringBar.style.filter = "drop-shadow(0 0 12px rgba(255,177,60,.45))";
+    }
+
+    if(over > 0){
+      el.ringCap.innerHTML = "تعدّيت الحد بـ <b>" + over + "</b>";
+    } else {
+      el.ringCap.innerHTML = 'فاضل لك <b id="remainingInline">' + remaining + "</b> من <b id=\"limitInline\">" + limit + "</b>";
+    }
+
+    // over / safe
+    if(over > 0){
+      el.overCard.classList.remove("hidden");
+      el.safeCard.classList.add("hidden");
+      el.smokeBtn.classList.add("over");
+      el.overNum.innerHTML = over + ' <span>' + (over === 1 ? "سيجارة زيادة" : "سجاير زيادة") + "</span>";
+      el.overMin.textContent = fmtMinutes(over * MINUTES_PER_CIG);
+      el.totalLoss.textContent = fmtMinutes(totalLossMin);
+    } else {
+      el.overCard.classList.add("hidden");
+      el.safeCard.classList.remove("hidden");
+      el.smokeBtn.classList.remove("over");
+    }
+
+    el.undoBtn.disabled = smoked === 0;
+
+    renderChart(idx);
+    renderStreak(idx);
+  }
+
+  function renderChart(idx){
+    el.chart.innerHTML = "";
+    var today = new Date();
+    var total7 = 0, cells = [];
+    for(var i = 6; i >= 0; i--){
+      var d = new Date(today.getTime() - i*DAY_MS);
+      var key = todayKey(d);
+      var di = dayIndexFor(key, state.start);
+      var count = state.days[key] || 0;
+      var lim = limitFor(di);
+      cells.push({ key:key, count:count, limit:lim, isToday:i===0, di:di });
+      total7 += count;
+    }
+    var maxVal = 1;
+    cells.forEach(function(c){ if(c.count > maxVal) maxVal = c.count; });
+    cells.forEach(function(c){ if(c.limit > maxVal) maxVal = c.limit; });
+    cells.forEach(function(c){
+      var wrap = document.createElement("div");
+      wrap.className = "bar-wrap" + (c.isToday ? " today" : "");
+
+      var area = document.createElement("div");
+      area.className = "bar-area";
+
+      var limitLine = document.createElement("div");
+      limitLine.className = "limit-line";
+      limitLine.style.bottom = Math.round((c.limit / maxVal) * 100) + "%";
+
+      var bar = document.createElement("div");
+      var h = c.count === 0 ? 3 : Math.max(8, Math.round((c.count / maxVal) * 100));
+      bar.className = "bar" + (c.count === 0 ? " empty" : (c.count > c.limit ? " hit" : ""));
+      bar.style.height = h + "%";
+      bar.title = c.count + " سيجارة (الحد " + c.limit + ")";
+
+      var val = document.createElement("div");
+      val.className = "bar-val";
+      val.textContent = c.count || "–";
+      var day = document.createElement("div");
+      day.className = "bar-day";
+      day.textContent = c.isToday ? "النهاردة" : DAY_NAMES[parseKey(c.key).getDay()];
+
+      area.appendChild(limitLine);
+      area.appendChild(bar);
+      wrap.appendChild(val);
+      wrap.appendChild(area);
+      wrap.appendChild(day);
+      el.chart.appendChild(wrap);
+    });
+    el.weekSummary.textContent = total7 + " سيجارة في 7 أيام";
+  }
+
+  function renderStreak(idx){
+    // consecutive days (ending yesterday) where smoked <= limit, only days that exist in plan
+    var streak = 0;
+    var today = new Date();
+    var i = 1;
+    while(true){
+      var d = new Date(today.getTime() - i*DAY_MS);
+      var key = todayKey(d);
+      var di = dayIndexFor(key, state.start);
+      if(di < 0) break;
+      var count = state.days[key];
+      if(count === undefined) break;
+      if(count <= limitFor(di)) streak++; else break;
+      i++;
+    }
+    el.streakNum.textContent = streak;
+    el.streakWord.textContent = pluralDays(streak);
+  }
+
+  function renderLibrary(){
+    el.harmLibrary.innerHTML = "";
+    LIBRARY.forEach(function(item){
+      var d = document.createElement("div");
+      d.className = "harm-item";
+      var ic = document.createElement("div");
+      ic.className = "hi-icon";
+      ic.textContent = item.icon;
+      var body = document.createElement("div");
+      var h4 = document.createElement("h4");
+      h4.textContent = item.title;
+      var p = document.createElement("p");
+      p.textContent = item.text;
+      body.appendChild(h4);
+      body.appendChild(p);
+      d.appendChild(ic);
+      d.appendChild(body);
+      el.harmLibrary.appendChild(d);
+    });
+  }
+
+  function showHarm(){
+    var next = state.lastHarm + 1;
+    if(next >= HARMS.length) next = 0;
+    state.lastHarm = next;
+    var h = HARMS[next];
+    el.harmTag.textContent = h.tag;
+    el.harmTitle.textContent = h.title;
+    el.harmBody.textContent = h.body;
+    el.harmCard.classList.remove("hidden");
+    // restart animation
+    el.harmCard.style.animation = "none";
+    void el.harmCard.offsetWidth;
+    el.harmCard.style.animation = "";
+    el.harmCard.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+
+  function bump(){
+    el.remainingNum.classList.add("pop");
+    setTimeout(function(){ el.remainingNum.classList.remove("pop"); }, 320);
+  }
+
+  function smoke(){
+    var key = todayKey();
+    state.days[key] = (state.days[key] || 0) + 1;
+    state.totalSmoked += 1;
+    save();
+    render();
+    showHarm();
+    bump();
+    if(navigator.vibrate) navigator.vibrate(18);
+  }
+
+  function undo(){
+    var key = todayKey();
+    if(!state.days[key]) return;
+    state.days[key] -= 1;
+    if(state.days[key] <= 0) delete state.days[key];
+    state.totalSmoked = Math.max(0, state.totalSmoked - 1);
+    save();
+    render();
+  }
+
+  el.smokeBtn.addEventListener("click", smoke);
+  el.undoBtn.addEventListener("click", undo);
+
+  var resetArmed = false, resetTimer = null;
+  el.resetBtn.addEventListener("click", function(){
+    if(!resetArmed){
+      resetArmed = true;
+      el.resetBtn.textContent = "متأكد؟ اضغط تاني وكل التقدم هيتمسح";
+      el.resetBtn.classList.add("confirm");
+      resetTimer = setTimeout(function(){
+        resetArmed = false;
+        el.resetBtn.textContent = "ابدأ الخطة من جديد";
+        el.resetBtn.classList.remove("confirm");
+      }, 5000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    resetArmed = false;
+    el.resetBtn.textContent = "ابدأ الخطة من جديد";
+    el.resetBtn.classList.remove("confirm");
+    state = { start: todayKey(), days:{}, lastHarm:-1, totalSmoked:0 };
+    save();
+    el.harmCard.classList.add("hidden");
+    render();
+  });
+
+  /* re-render at midnight if page stays open */
+  var lastKey = todayKey();
+  setInterval(function(){
+    if(todayKey() !== lastKey){
+      lastKey = todayKey();
+      render();
+    }
+  }, 30000);
+
+  load();
+  renderLibrary();
+  el.ringBar.style.transition = "none";
+  render();
+  void el.ringBar.getBoundingClientRect();
+  el.ringBar.style.transition = "";
+})();
+</script>
+</body>
+</html>
